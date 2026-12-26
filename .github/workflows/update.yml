@@ -1,0 +1,33 @@
+name: update
+
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/checkout@v6
+        with:
+          ref: data
+          path: data
+
+      - run: python3 update.py data
+
+      # data 分支永远只有一个提交，每小时更新也不会越积越多。
+      - if: success() || failure()
+        working-directory: data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q --amend --reset-author -m "$(TZ=Asia/Taipei date '+%F %H:%M')"
+          git push -q -f origin HEAD:data
