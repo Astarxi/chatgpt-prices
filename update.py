@@ -132,7 +132,7 @@ def table(data):
     lines = [
         "# ChatGPT 各国价格", "",
         f"{data['updated_at'][:16].replace('T', ' ')}（台北时间）更新，{len(countries)} 个国家和地区。月付，税前，按当天汇率换成人民币，1 美元 = {cny['USD']:.4f} 元。",
-        "", "带 * 的是含税价，官方没给税率，拆不出来。", "", "## 每个套餐最便宜的 10 个地区", "",
+        "", "带 * 的是含税价，官方没给税率，拆不出来，不和税前价一起排。", "", "## 每个套餐最便宜的 10 个地区", "",
         "| | " + " | ".join(PLANS.values()) + " |", "|---" * (len(PLANS) + 1) + "|",
     ]
     cheapest = []
@@ -141,8 +141,8 @@ def table(data):
         cheapest.append(sorted(codes, key=lambda c: yuan(c, plan))[:10])
     for i in range(10):
         lines.append(f"| {i + 1} | " + " | ".join(f"{name(codes[i])} {cell(codes[i], plan)}" for plan, codes in zip(PLANS, cheapest)) + " |")
-    lines += ["", "## 全部地区", "", "按 Plus 从便宜到贵排。", "", "| 地区 | 货币 | " + " | ".join(PLANS.values()) + " |", "|---" * (len(PLANS) + 2) + "|"]
-    for code in sorted(countries, key=lambda c: (yuan(c, "plus") or float("inf"), c)):
+    lines += ["", "## 全部地区", "", "按 Plus 从便宜到贵排，Plus 只有含税价的在最后。", "", "| 地区 | 货币 | " + " | ".join(PLANS.values()) + " |", "|---" * (len(PLANS) + 2) + "|"]
+    for code in sorted(countries, key=lambda c: (yuan(c, "plus") is None or taxed(c, "plus"), yuan(c, "plus") or float("inf"), c)):
         lines.append(f"| {name(code)} | {countries[code]['currency']} | " + " | ".join(cell(code, plan) for plan in PLANS) + " |")
     lines += ["", "[Rates By Exchange Rate API](https://www.exchangerate-api.com)", ""]
     return "\n".join(lines)
