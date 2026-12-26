@@ -6,6 +6,7 @@
 
 - `updated_at`：这次更新的时间；`rates_at`：汇率的时间。
 - `cny`：每种货币 1 块钱等于多少人民币。
+- `usd_30d`：近 30 天里，1 美元最少和最多换多少这种货币。
 - `countries.<国家代码>`
   - `currency`、`tax_percent`：货币、税率。
   - `plans.<套餐>.month`、`year`：税前的月价，当地货币；`year` 是年付时折到每月。

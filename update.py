@@ -7,6 +7,7 @@
 - README.md     最新价格，给人看
 - raw.json      官方返回的原样内容
 - changes.csv   哪天哪个国家改了价
+- rates.json    近 30 天每天的汇率
 - history/      每天一份 prices.json
 
 没查到的国家沿用上一次的价格，并写上 last_read。超过一成没查到就以失败退出，已经查到的照样写好。
@@ -148,6 +149,16 @@ def table(data):
     return "\n".join(lines)
 
 
+def month_of_rates(path, day, cny):
+    """记下这一天的汇率，回答近 30 天里 1 美元最少和最多换多少。"""
+    days = json.loads(path.read_text("utf-8")) if path.exists() else {}
+    days[f"{day:%Y-%m-%d}"] = {currency: float(f"{cny['USD'] / one:.6g}") for currency, one in cny.items()}
+    days = {key: days[key] for key in sorted(days) if key >= f"{day - timedelta(days=30):%Y-%m-%d}"}
+    path.write_text("{\n" + ",\n".join(f"{json.dumps(key)}: {json.dumps(rates)}" for key, rates in days.items()) + "\n}\n", "utf-8")
+    seen = {currency: [rates[currency] for rates in days.values() if currency in rates] for currency in cny}
+    return {currency: [min(rates), max(rates)] for currency, rates in seen.items()}
+
+
 def by_country(countries):
     """一个国家一行，改了什么一眼能看出来。"""
     return "{\n" + ",\n".join(f"{json.dumps(code)}: {json.dumps(countries[code], ensure_ascii=False)}" for code in sorted(countries)) + "\n}"
@@ -191,7 +202,8 @@ def main(folder):
     except Exception as error:
         print(f"汇率沿用上次的：{type(error).__name__} {error}")
 
-    data = {"updated_at": now.isoformat(timespec="seconds"), "rates_at": rates_at, "cny": cny, "countries": countries}
+    usd_30d = month_of_rates(folder / "rates.json", datetime.fromisoformat(rates_at), cny)
+    data = {"updated_at": now.isoformat(timespec="seconds"), "rates_at": rates_at, "cny": cny, "usd_30d": usd_30d, "countries": countries}
     text = dump(data)
     (folder / "history").mkdir(exist_ok=True)
     (folder / "prices.json").write_text(text, "utf-8")
