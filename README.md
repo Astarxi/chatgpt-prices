@@ -14,6 +14,6 @@
   - `codex_credit`：1 个 Codex 点数的价格。
   - `last_read`：有这一项说明这次没查到，用的是那个时间的价格。
 
-套餐：`go`、`plus`、`prolite`（$100）、`pro`（$200）、`promax`（$500）、`business`。
+套餐：`go`、`plus`、`prolite`（$100）、`pro`（$200）、`promax`（$500）、`business`（Business Standard）、`business_prolite`（Business Premium），后两个是每人的价。
 
 价格来自 ChatGPT 结账页的公开配置，汇率来自 [Exchange Rate API](https://www.exchangerate-api.com)。

@@ -26,7 +26,7 @@ from pathlib import Path
 PRICES = "https://chatgpt.com/backend-anon/checkout_pricing_config/"
 RATES = "https://open.er-api.com/v6/latest/CNY"
 TAIPEI = timezone(timedelta(hours=8))
-PLANS = {"go": "Go", "plus": "Plus", "prolite": "Pro $100", "pro": "Pro $200", "promax": "Pro $500", "business": "Business"}
+PLANS = {"go": "Go", "plus": "Plus", "prolite": "Pro $100", "pro": "Pro $200", "promax": "Pro $500", "business": "Business Standard", "business_prolite": "Business Premium"}
 NAMES = json.loads((Path(__file__).parent / "names.json").read_text("utf-8"))
 # 官方名单里的这两个不是国家。
 NOT_COUNTRIES = {"EU", "US2"}
@@ -132,7 +132,7 @@ def table(data):
 
     lines = [
         "# ChatGPT 各国价格", "",
-        f"{data['updated_at'][:16].replace('T', ' ')}（台北时间）更新，{len(countries)} 个国家和地区。月付，税前，按当天汇率换成人民币，1 美元 = {cny['USD']:.4f} 元。",
+        f"{data['updated_at'][:16].replace('T', ' ')}（台北时间）更新，{len(countries)} 个国家和地区。月付，税前，按当天汇率换成人民币，1 美元 = {cny['USD']:.4f} 元。Business 是每人的价。",
         "", "带 * 的是含税价，官方没给税率，拆不出来，不和税前价一起排。", "", "## 每个套餐最便宜的 10 个地区", "",
         "| | " + " | ".join(PLANS.values()) + " |", "|---" * (len(PLANS) + 1) + "|",
     ]
